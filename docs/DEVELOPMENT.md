@@ -86,6 +86,8 @@ git tag MacOS-2.1.3 && git tag iOS-2.1.3 && git push origin main MacOS-2.1.3 iOS
 ```
 
 `.github/workflows/release.yml` builds each tag and publishes its release, with the notes and a changelog link.
+After an iOS release, it adds the version to `source.json` (the SideStore / AltStore source) with
+`Scripts/update-source.py` and pushes that to main, so pull afterwards.
 The released app's Dropbox app key is in the workflow (a `DROPBOX_APP_KEY` repository variable overrides it).
 Builds are signed ad hoc, as the scripts do.
 

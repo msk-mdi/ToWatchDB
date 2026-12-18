@@ -125,6 +125,7 @@ Scripts/
 docs/CODEBASE.md                This file
 docs/release-notes/             Each release's notes, named after its tag (MacOS-x.y.z.md, iOS-x.y.z.md)
 .github/workflows/              ci.yml tests and builds every push; release.yml publishes a release per tag
+source.json                     SideStore / AltStore source; release.yml adds each iOS release to it
 ```
 
 About 16,800 lines of Swift in total.

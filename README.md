@@ -92,6 +92,13 @@ Privacy & Security step, and `brew upgrade` updates it.
 
 With a free Apple ID the app has to be renewed every 7 days; these tools do it for you. Your library is kept.
 
+**Automatic updates with SideStore or AltStore:** add this source, then install ToWatchDB from it. New versions
+show up as updates.
+
+```
+https://raw.githubusercontent.com/msk-mdi/ToWatchDB/main/source.json
+```
+
 ## First launch: connect TMDB
 
 ToWatchDB gets its movie and show information from TMDB, which needs a free key:

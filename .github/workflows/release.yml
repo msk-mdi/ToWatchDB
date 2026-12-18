@@ -73,3 +73,36 @@ jobs:
           args=(--title "$PLATFORM $VERSION" --notes-file "$NOTES" --generate-notes --verify-tag)
           [[ -n $PREVIOUS ]] && args+=(--notes-start-tag "$PREVIOUS")
           gh release create "$TAG" "$ASSET" "${args[@]}"
+
+  # After an iOS release, adds it to source.json on main, so SideStore offers the update. The notes come
+  # from docs/release-notes/<tag>.md as of the tag.
+  update-source:
+    needs: release
+    if: startsWith(inputs.tag || github.ref_name, 'iOS-')
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add the release to source.json
+        run: |
+          build=$(git show "$TAG:project.yml" | sed -nE 's/^ *CURRENT_PROJECT_VERSION: "(.*)"/\1/p')
+          read -r date size < <(gh release view "$TAG" --json publishedAt,assets \
+            --jq '[.publishedAt, (.assets[] | select(.name == "ToWatchDB.ipa") | .size)] | @tsv')
+          git show "$TAG:docs/release-notes/$TAG.md" > "$RUNNER_TEMP/notes.md"
+          Scripts/update-source.py --version "${TAG#iOS-}" --build "$build" --date "$date" --size "$size" \
+            --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ToWatchDB.ipa" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Push source.json
+        run: |
+          git diff --quiet source.json && { echo "source.json unchanged"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add $TAG to the SideStore source" source.json
+          git push origin main

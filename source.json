@@ -1,0 +1,238 @@
+{
+  "name": "ToWatchDB",
+  "identifier": "com.mehdi.towatchdb.source",
+  "subtitle": "Track every movie and TV show you watch",
+  "description": "The ToWatchDB source. Add it to SideStore to get new versions of ToWatchDB automatically.",
+  "iconURL": "https://raw.githubusercontent.com/msk-mdi/ToWatchDB/main/ToWatchDB/Resources/Assets.xcassets/AppIcon.appiconset/icon_ios_1024.png",
+  "website": "https://github.com/msk-mdi/ToWatchDB",
+  "tintColor": "#E85B5B",
+  "featuredApps": [
+    "com.mehdi.towatchdb"
+  ],
+  "apps": [
+    {
+      "name": "ToWatchDB",
+      "bundleIdentifier": "com.mehdi.towatchdb",
+      "developerName": "msk-mdi",
+      "subtitle": "Your movies and TV shows, in sync",
+      "localizedDescription": "ToWatchDB keeps track of your movies and TV shows: what you want to watch, what you're watching, and what you've watched. Search millions of titles (TMDB), see the next episode of every show, find where to stream, organize your library, and keep all your devices in sync with Dropbox. Free, no account, no tracking.",
+      "iconURL": "https://raw.githubusercontent.com/msk-mdi/ToWatchDB/main/ToWatchDB/Resources/Assets.xcassets/AppIcon.appiconset/icon_ios_1024.png",
+      "tintColor": "#E85B5B",
+      "category": "entertainment",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryAddUsageDescription": "Save your Year in Review card to your photo library.",
+          "NSLocalNetworkUsageDescription": "Connect to your Seerr server to request movies and shows."
+        }
+      },
+      "versions": [
+        {
+          "version": "2.1.3",
+          "buildVersion": "25",
+          "date": "2026-11-04T19:19:19Z",
+          "localizedDescription": "- Asking Siri for your next episodes or your watch stats no longer freezes the app while it goes through your library.\n- Smart lists, the Shortcuts show picker, and title pages do much less work after each change.\n- Show pages no longer redraw on every change elsewhere in your library.\n- Dropbox sync no longer goes through your whole library after a background refresh when there's nothing to upload, and each sync does less work.\n- Stats loads faster: it reads your library once for the period and the list of years.\n- Refreshing a show reads TMDB's answer once, and the refresh skips shows that have ended.\n- Seerr isn't asked about a title again each time you switch back to its page.\n- Fixed: a poster could turn blank and stay blank when iOS ran low on memory.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.3/ToWatchDB.ipa",
+          "size": 15032608,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.1.2",
+          "buildVersion": "24",
+          "date": "2026-10-30T21:06:31Z",
+          "localizedDescription": "- Settings is easier to use on iPhone: Save, Test, and Remove each have their own row instead of squeezing onto one, and Language and Where to Watch Country open a list.\n- Settings shows the app's version at the bottom.\n- When a Seerr address over plain http is blocked, for example a name like server.lan, Seerr now explains why and suggests an address that works: the short name, the server's IP address, or https.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.2/ToWatchDB.ipa",
+          "size": 15003823,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.1.1",
+          "buildVersion": "23",
+          "date": "2026-10-30T14:21:33Z",
+          "localizedDescription": "- Top Genres in Stats now shows each genre's name next to its bar instead of on top of it.\n- Up Next and Upcoming stay fresh: the app refreshes your titles in the background every few hours.\n- Leaving the app right after opening it no longer stops the launch refresh, and titles it couldn't reach are refreshed again the next time you open the app.\n- No more crash when Siri or a Shortcuts automation runs before your iPhone has been unlocked after a restart. They now ask you to unlock first.\n- Opening a list no longer pauses the app while it works out every show's progress, which also removes a pause about a second after launch.\n- A new device's first Dropbox sync, or importing a backup, no longer freezes the app.\n- Launching no longer looks for duplicate titles before the first screen appears.\n- Show pages load faster: the app checks which episodes have notes once per page instead of once per row.\n- When your Seerr server can't be reached, for example on cellular away from home, title pages stop waiting up to 15 seconds for it. They try again after 5 minutes, or right away after Test Connection.\n- Posters you scroll past are no longer downloaded. In Low Data Mode, posters are smaller and backdrops aren't downloaded.\n- On iPad, switching pages in the sidebar keeps them as you left them instead of rebuilding them.\n- The app frees its caches when iOS runs low on memory.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.1/ToWatchDB.ipa",
+          "size": 14999322,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.1.0",
+          "buildVersion": "22",
+          "date": "2026-10-23T20:29:53Z",
+          "localizedDescription": "- Stats are worked out in the background: marking something watched no longer pauses the app while Stats is open.\n- A change synced from another device no longer pauses the app: only the titles that changed are updated.\n- No more pause a second after launch while the app taught Siri your show names.\n- Removing a title, or a refresh that drops an episode, no longer recomputes every show's progress.\n- The library grids no longer reload every title after each change.\n- If TMDB turns down your access token, the app says so instead of quietly not refreshing anything.\n- A change that couldn't be saved now shows an alert instead of quietly undoing itself.\n- A title held twice in the library is merged into one, keeping the watch history of both, instead of a sync deleting one copy.\n- A Dropbox connection that stalls gives up after 30 seconds instead of a minute per request.\n- Posters TMDB removed are no longer downloaded again and again, and TMDB details are cached apart from posters so posters stay cached longer.\n- Importing a large list of titles no longer freezes the window.\n- The library now has a version, so future updates can change how it's stored safely.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.0/ToWatchDB.ipa",
+          "size": 14922965,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.0.4",
+          "buildVersion": "21",
+          "date": "2026-10-22T20:27:18Z",
+          "localizedDescription": "- Your TMDB token, OMDb key, Dropbox sign-in, and Seerr sign-in stay on this device instead of following a backup onto another one.\n- Links to a title's website, to JustWatch, and to your Seerr media server open only when they're web addresses.\n- Your OMDb key no longer ends up in the app's network cache on disk.\n- A TMDB request that stalls gives up after 20 seconds instead of a minute, so a library refresh doesn't hang on it.\n- Upcoming loads with fewer database queries.\n- Syncing before the app goes to the background waits for a running Dropbox sync to finish instead of polling for it.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.0.4/ToWatchDB.ipa",
+          "size": 14852395,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.0.3",
+          "buildVersion": "20",
+          "date": "2026-10-18T14:59:42Z",
+          "localizedDescription": "- Dropbox sync can no longer delete your notes on other devices if they couldn't be read during a sync.\n- A backup import no longer duplicates titles if the library couldn't be read.\n- Launching is lighter: Dropbox sync now waits for the title refresh instead of running over and over during it.\n- Titles now refresh when you come back to the app (at most hourly), not only at launch.\n- Discover no longer shows \"Couldn't Load Trending\" over lists that loaded fine.\n- Search and title previews reload when you add a TMDB token or change the language.\n- Titles with no IMDb rating no longer use up an OMDb lookup every time you open them.\n- Importing a list as backlog no longer puts finished shows back in the backlog.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.0.3/ToWatchDB.ipa",
+          "size": 14847741,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.0.2",
+          "buildVersion": "19",
+          "date": "2026-10-18T11:48:10Z",
+          "localizedDescription": "- Fixed the Discover shelves sometimes not scrolling sideways after switching pages.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.0.2/ToWatchDB.ipa",
+          "size": 14844784,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.0.1",
+          "buildVersion": "18",
+          "date": "2026-10-16T12:56:32Z",
+          "localizedDescription": "- Fixed a crash right after launch while the app refreshed titles and IMDb ratings.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.0.1/ToWatchDB.ipa",
+          "size": 14844770,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "2.0.0",
+          "buildVersion": "17",
+          "date": "2026-10-14T20:40:26Z",
+          "localizedDescription": "Breaking change: update every device you sync with Dropbox to 2.0.0. The sync and backup format changed, so older versions stop syncing (with a message asking to update) once a device on 2.0.0 has synced. A library opened by 2.0.0 can't be opened by older versions.\n\n- Notes added in the same second on two devices, or brought in by an import, no longer merge into one when syncing.\n- If the library can't be opened, the app no longer crashes at every launch: it keeps the old file aside, starts an empty library, and Dropbox sync brings it back.\n- Fixed crashes when a title, episode, note, space, or tag was removed by a sync or refresh while it was open.\n- A sync that fails to save no longer uploads an older copy of the library over newer changes from other devices.\n- Backup imports report a failed save instead of saying they completed.\n- Less lag when syncing, importing a backup, exporting CSV, and checking off episodes on long shows.\n- Search no longer flashes \"No Results\" while typing.\n- Posters that failed to load (offline, timeouts) load once the connection is back.\n- A title preview and Where to Watch load as soon as a TMDB token is added.\n- The Seerr Request button no longer disappears or turns back on early.\n- Settings say when a token, key, or Dropbox sign-out couldn't be saved on the device.\n- Importing a list as watched resumes abandoned shows.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.0.0/ToWatchDB.ipa",
+          "size": 14844384,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.5.3",
+          "buildVersion": "16",
+          "date": "2026-10-12T17:22:47Z",
+          "localizedDescription": "- Fixed a crash at launch, which could happen while many posters were loading at once.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.5.3/ToWatchDB.ipa",
+          "size": 14813124,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.5.2",
+          "buildVersion": "15",
+          "date": "2026-10-11T12:13:08Z",
+          "localizedDescription": "- Scrolling fast through posters no longer keeps downloading the ones you've scrolled past, so the posters on screen appear sooner.\n- The app uses less memory for images, especially on iPhone and iPad.\n- Hovering over the Stats activity chart is smoother.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.5.2/ToWatchDB.ipa",
+          "size": 14815306,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.5.1",
+          "buildVersion": "14",
+          "date": "2026-10-11T12:05:53Z",
+          "localizedDescription": "- Refreshing your shows takes far fewer requests to TMDB: up to 17 seasons now come with the show itself, so long-running shows are less likely to hit TMDB's rate limit.\n- Checking for new episodes and IMDb ratings at launch only looks at titles that might need it.\n- Exporting and importing a backup no longer freezes the app while the library is read or written.\n- Discover, Search, and poster menus do less work after each change.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.5.1/ToWatchDB.ipa",
+          "size": 14813120,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.5.0",
+          "buildVersion": "13",
+          "date": "2026-10-11T11:57:04Z",
+          "localizedDescription": "- Dropbox sync is much lighter on large libraries: it no longer re-reads the whole library at launch when nothing changed, takes its snapshot in the background instead of freezing the app, and skips merging when only this device changed.\n- The Dropbox sync file is now compressed, so uploads after each edit are several times smaller. Update all your devices: versions 1.4.2 and older can't read the new file.\n- Marking an episode watched, rating, or editing a title no longer recomputes every show's progress, only the shows that changed.\n- Stats open and update faster: they read only what you've watched.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.5.0/ToWatchDB.ipa",
+          "size": 14804382,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.4.2",
+          "buildVersion": "12",
+          "date": "2026-10-09T21:42:40Z",
+          "localizedDescription": "- Opening a movie or show now fetches its IMDb rating when it has none or it's more than a day old, so every title gets one as soon as you look at it.\n- Settings ▸ IMDb Ratings ▸ Test Key now checks the key against *The Odyssey* (2026).",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.4.2/ToWatchDB.ipa",
+          "size": 14786983,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.4.1",
+          "buildVersion": "11",
+          "date": "2026-10-09T21:11:13Z",
+          "localizedDescription": "- On iPhone, the star rating now sits below the Request on Seerr button.\n- In Settings ▸ IMDb Ratings, the key's status row is now labeled Status.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.4.1/ToWatchDB.ipa",
+          "size": 14781045,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.4.0",
+          "buildVersion": "10",
+          "date": "2026-10-08T14:33:44Z",
+          "localizedDescription": "- IMDb ratings now come from OMDb. To keep seeing them, get a free key at omdbapi.com (click the activation link in the email), then paste it in Settings ▸ IMDb Ratings and tap Test Key. A free key allows 1,000 lookups a day, plenty for a library. Without a key, the app shows TMDB ratings only.\n- Older versions read IMDb ratings from a private imdb.com service that may stop working at any time, so updating is recommended. Ratings already in your library are kept.\n- ToWatchDB is now open source under the MIT License.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.4.0/ToWatchDB.ipa",
+          "size": 14779241,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.3.2",
+          "buildVersion": "9",
+          "date": "2026-10-07T17:22:00Z",
+          "localizedDescription": "- Dropbox Sync works with any Dropbox account, free ones included, not only the developer's. ToWatchDB only sees its own folder, Dropbox ▸ Apps ▸ ToWatchDB.\n- Dropbox Sync stays connected on a locked iPhone. A sync while the phone was locked could sign Dropbox out and forget the sync state. It now waits and tries again.\n- Removed episodes stay gone. Episodes TMDB dropped no longer come back with the next sync.\n- Faster, lighter syncing. When nothing changed, a sync is a single small request instead of downloading the whole library, and the sync file is smaller.\n- Snappier app. Pages no longer reload the whole library after every change, and episode release checks are much cheaper.\n- Seerr: the buttons stay disabled until the new status loads, so a request can't be sent twice. The season picker can't go blank, and a server address without `https://` works for public servers.\n- Smart lists keep a year typed just before clicking Save.\n- Errors show in the window you're using, title windows included.\n- Posters no longer show the wrong image after a title changes.\n- CSV export opens correctly in Excel, accented titles included.\n- IMDb ratings, notes added in quick succession, and iPad multi-window sheets are more reliable.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.3.2/ToWatchDB.ipa",
+          "size": 14778848,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.3.1",
+          "buildVersion": "8",
+          "date": "2026-10-07T15:38:08Z",
+          "localizedDescription": "- Seerr buttons: Delete Request is now a red button next to the Seerr button (one per request for a show) instead of being hidden in a menu, and Request on Seerr is a solid button in the page's text color: dark in Light Mode, white in Dark Mode.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.3.1/ToWatchDB.ipa",
+          "size": 14742987,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.3.0",
+          "buildVersion": "7",
+          "date": "2026-10-07T14:56:39Z",
+          "localizedDescription": "- Request on Seerr: sign in to your Seerr, Overseerr, or Jellyseerr server in Settings ▸ Seerr with your Jellyfin or Emby account, a Seerr account, or the server's API key. Every title page gets Request on Seerr (pick the seasons for a show), shows Requested on Seerr while it's on its way, and turns into Watch Now once it's on your media server. The ⋯ menu deletes a request. Your password isn't stored. The first time, iOS asks to allow local network access, needed for a server on your home network.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.3.0/ToWatchDB.ipa",
+          "size": 14742522,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.2.2",
+          "buildVersion": "6",
+          "date": "2026-10-07T13:26:02Z",
+          "localizedDescription": "- IMDb ratings, with the date they were fetched, are kept in backups and through Dropbox Sync, so they no longer have to be fetched again on every device.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.2.2/ToWatchDB.ipa",
+          "size": 14596167,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.2.0",
+          "buildVersion": "4",
+          "date": "2026-10-07T09:20:49Z",
+          "localizedDescription": "- IMDb ratings on posters and title pages, refreshed every few days. The library can sort by IMDb rating.\n- More reliable Dropbox Sync: edits made on two devices at about the same time are no longer overwritten, a list import running during a sync is no longer undone, and devices stop re-uploading the library when nothing changed. A library that was lost on one device is restored from Dropbox instead of emptying it everywhere.\n- \"Today\" follows your time zone: tomorrow's episodes no longer show as aired in the evening, and Upcoming and Next to Watch change over at your midnight.\n- Episodes TMDB has removed no longer leave a show stuck on Watching (episodes you watched, rated, or wrote notes on stay).\n- List import tells titles TMDB couldn't be reached for apart from titles it couldn't find, counts titles listed twice, and reads lists saved on Windows (UTF-16, CRLF line endings) and lines like \"Blade Runner (1982) (Director's Cut)\".\n- Discover reloads its trending lists when you change the TMDB language. Tags can't be renamed to a name another tag already has, and a smart list's release years must be in order. The CSV export handles titles and names that contain line breaks.\n- Leaving the app right after an edit no longer leaves that edit unsynced until the next launch.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.2.0/ToWatchDB.ipa",
+          "size": 14590352,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.1.0",
+          "buildVersion": "2",
+          "date": "2026-10-06T13:15:26Z",
+          "localizedDescription": "- Dropbox Sync: connect Dropbox in Settings to keep your library, backlog, watch history, ratings, notes, and collections the same on every device. Removals and un-watching sync too.\n- Settings on Mac opens full size, can be resized, and scrolls with a visible scroll bar.\n- A title deleted on another device shows \"Removed from Library\" instead of crashing.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-1.1.0/ToWatchDB.ipa",
+          "size": 14454175,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "version": "2.1.3",
+      "versionDate": "2026-11-04T19:19:19Z",
+      "versionDescription": "- Asking Siri for your next episodes or your watch stats no longer freezes the app while it goes through your library.\n- Smart lists, the Shortcuts show picker, and title pages do much less work after each change.\n- Show pages no longer redraw on every change elsewhere in your library.\n- Dropbox sync no longer goes through your whole library after a background refresh when there's nothing to upload, and each sync does less work.\n- Stats loads faster: it reads your library once for the period and the list of years.\n- Refreshing a show reads TMDB's answer once, and the refresh skips shows that have ended.\n- Seerr isn't asked about a title again each time you switch back to its page.\n- Fixed: a poster could turn blank and stay blank when iOS ran low on memory.",
+      "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.3/ToWatchDB.ipa",
+      "size": 15032608
+    }
+  ],
+  "news": []
+}

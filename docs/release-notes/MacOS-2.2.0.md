@@ -1,0 +1,13 @@
+## What's new
+- New: **Settings ▸ Erase All Data** removes your library, settings, and sign-ins from this device. Your library file in Dropbox and your Seerr server's data stay.
+- Settings lists library copies, made before a sync deletes a large part of your library, and libraries that couldn't be opened, so you can merge them back.
+- A long list import saves as it goes, can be stopped, and gives up when TMDB stops answering.
+- A large refresh saves as it goes, so it no longer starts over if it's cut short.
+- Up Next no longer misses an episode airing today after the app stayed open past midnight.
+- The Refresh buttons no longer ask OMDb about your whole library again, which used up a free key's daily limit.
+- Stats no longer reads your library many times at once while a backup is being imported.
+- A title TMDB is rate limiting is tried again the next time you open the app.
+- Seerr requests are no longer redirected to another server.
+- Poster menus and Settings no longer redraw after every change.
+- Quitting stops a running refresh and syncs what it saved.
+- Saved sign-ins are no longer lost if your Mac's Secure Enclave fails to read them once.

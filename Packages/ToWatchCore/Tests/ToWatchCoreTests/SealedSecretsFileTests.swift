@@ -27,6 +27,17 @@ struct SealedSecretsFileTests {
         #expect(try !String(decoding: Data(contentsOf: url), as: UTF8.self).contains("dropbox\""))
     }
 
+    @Test func erasingRemovesTheFileAndTheOneKeptBesideIt() throws {
+        let url = secretsURL(), kept = url.appendingPathExtension("unusable")
+        let file = SealedSecretsFile(url: url)
+        #expect(file.erase()) // Nothing to erase.
+        #expect(file.set("dropbox", for: "dropbox-refresh-token"))
+        try FileManager.default.copyItem(at: url, to: kept)
+        #expect(file.erase())
+        #expect(!FileManager.default.fileExists(atPath: url.path) && !FileManager.default.fileExists(atPath: kept.path))
+        #expect(try file.all().isEmpty)
+    }
+
     @Test func aDamagedFileReadsAsEmptyAndIsReplaced() throws {
         let url = secretsURL()
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

@@ -131,6 +131,12 @@ public final class SealedSecretsFile: Sendable {
         return write(secrets, changed: changed)
     }
 
+    /// Deletes the file, with the wrapped key in it, and one kept beside it. Returns whether both are gone.
+    public func erase() -> Bool {
+        cache.withLock { $0 = nil }
+        return StoredFiles.erase([url, keptURL]).isEmpty
+    }
+
     /// Seals `secrets` into the file, replacing it. Returns whether it was written.
     private func write(_ secrets: [String: String], changed: [String]?) -> Bool {
         do {

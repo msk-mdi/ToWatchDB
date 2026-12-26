@@ -1,9 +1,7 @@
 import Foundation
 import Security
-import ToWatchCore
-#if os(macOS)
 import Synchronization
-#endif
+import ToWatchCore
 
 /// Stores the user's optional TMDB token override (see `SecretStore` for where).
 enum TokenStore {
@@ -80,6 +78,7 @@ enum SecretStore {
     /// The stored value, or nil if there's none. Throws `Unreadable` when reading failed, so a locked device
     /// isn't taken for a signed-out one (that signed Dropbox out and deleted the sync base).
     static func read(_ account: String) throws -> String? {
+        if isErased.withLock({ $0 }) { return nil }
         #if os(macOS)
         guard EnclaveSecrets.isAvailable else { return try Keychain.read(account) }
         if let value = try EnclaveSecrets.all()[account] { return value }
@@ -96,7 +95,7 @@ enum SecretStore {
         }
         return value
         #else
-        try Keychain.read(account)
+        return try Keychain.read(account)
         #endif
     }
 
@@ -107,8 +106,24 @@ enum SecretStore {
     private static let checkedKeychain = Mutex<Set<String>>([])
     #endif
 
+    /// Set for good by `eraseAll`, so a sign-in that finishes afterwards can't save itself.
+    private static let isErased = Mutex(false)
+
+    /// Deletes every secret, whatever its account, and refuses to save any until the app restarts. Returns whether
+    /// they're all gone.
+    static func eraseAll() -> Bool {
+        isErased.withLock { $0 = true }
+        let isKeychainClear = Keychain.deleteAll()
+        #if os(macOS)
+        return EnclaveSecrets.erase() && isKeychainClear
+        #else
+        return isKeychainClear
+        #endif
+    }
+
     @discardableResult
     static func save(_ value: String, account: String) -> Bool {
+        if isErased.withLock({ $0 }) { return false }
         #if os(macOS)
         if EnclaveSecrets.isAvailable { return EnclaveSecrets.set(value, for: account) }
         #endif
@@ -138,6 +153,8 @@ enum EnclaveSecrets {
 
     @discardableResult
     static func set(_ value: String?, for account: String) -> Bool { file.set(value, for: account) }
+
+    static func erase() -> Bool { file.erase() }
 }
 #endif
 
@@ -195,5 +212,22 @@ private enum Keychain {
     static func delete(_ account: String) -> Bool {
         let status = SecItemDelete(query(account) as CFDictionary)
         return status == errSecSuccess || status == errSecItemNotFound
+    }
+
+    /// Deletes every item of the app's service, including accounts this version doesn't know. Not every item the
+    /// app can reach: some sideloading tools sign all their apps into one access group, so other apps' items
+    /// could be among them. Returns whether none is left.
+    static func deleteAll() -> Bool {
+        let all: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
+        // One call deletes them all on iOS, but can delete a single one on macOS: again until none is found.
+        for _ in 1...100 {
+            let status = SecItemDelete(all as CFDictionary)
+            if status == errSecItemNotFound { return true }
+            guard status == errSecSuccess else {
+                Log.secrets.error("Erasing the Keychain items failed (status \(status, privacy: .public))")
+                return false
+            }
+        }
+        return false
     }
 }

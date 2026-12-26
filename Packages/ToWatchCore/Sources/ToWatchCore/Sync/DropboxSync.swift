@@ -127,12 +127,19 @@ public final class DropboxSync {
             lastError = DropboxError.notConfigured.localizedDescription
             return
         }
+        let started = session
         do {
             let verifier = DropboxClient.makeVerifier()
             let callback = try await authenticate(client.authorizeURL(verifier: verifier), client.callbackScheme)
             let tokens = try await client.exchange(code: client.code(fromCallback: callback), verifier: verifier)
             guard let refreshToken = tokens.refreshToken else {
                 throw DropboxError.signInFailed("Dropbox didn't grant offline access.")
+            }
+            // Disconnected while signing in (everything the app stored was erased, say): saving the sign-in would
+            // bring it back.
+            guard session == started else {
+                await client.revoke(accessToken: tokens.accessToken)
+                throw CancellationError()
             }
             guard vault.save(refreshToken) else {
                 throw DropboxError.signInFailed("The sign-in couldn't be saved on this device.")
@@ -159,16 +166,22 @@ public final class DropboxSync {
     }
 
     /// Signs out and forgets the sync state. The library on this device and the file in Dropbox stay.
-    public func disconnect() {
+    /// The task returned ends the sign-in on Dropbox's side, and says whether that worked (or there was none).
+    @discardableResult
+    public func disconnect() -> Task<Bool, Never> {
         session += 1
+        var revocation = Task { true }
         // Revoke even without a current access token (one is minted from the refresh token), or the device's
         // sign-in would stay valid on Dropbox's side.
         if let client {
-            let token = accessToken?.value, refreshToken = (try? vault.read()) ?? nil
-            Task {
-                var token = token
-                if token == nil, let refreshToken { token = try? await client.refresh(refreshToken).accessToken }
-                if let token { await client.revoke(accessToken: token) }
+            let token = accessToken?.value, stored = Result { try vault.read() }
+            revocation = Task {
+                if let token { return await client.revoke(accessToken: token) }
+                guard case let .success(refreshToken) = stored else { return false }
+                guard let refreshToken else { return true }
+                do { return await client.revoke(accessToken: try await client.refresh(refreshToken).accessToken) } catch DropboxError.signedOut {
+                    return true // Already revoked.
+                } catch { return false }
             }
         }
         let isForgotten = vault.delete()
@@ -182,6 +195,7 @@ public final class DropboxSync {
         lastError = isForgotten ? nil : "The Dropbox sign-in couldn't be removed from this device, so sync may turn back on when the app restarts."
         syncedVersion = nil
         isConnected = false
+        return revocation
     }
 
     // MARK: Syncing

@@ -137,6 +137,8 @@ struct SettingsView: View {
 
             KeptLibrariesSection()
 
+            EraseSection()
+
             Section("About") {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "film.stack").font(.largeTitle).foregroundStyle(.tint)

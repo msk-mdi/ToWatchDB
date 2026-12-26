@@ -173,6 +173,10 @@ final class AppState {
     }
     #endif
 
+    /// Erase All Data, once it was confirmed (`eraseEverything`). It stays set until the app quits: every window shows
+    /// `ErasedView`, and nothing refreshes, syncs, or saves.
+    var erasure: Erasure?
+
     /// Whether the library is the empty stand-in for one that can't be read yet. Nothing syncs or refreshes into it.
     private var isPlaceholder: Bool { container === SharedLibrary.container && SharedLibrary.isPlaceholder }
 
@@ -224,6 +228,16 @@ final class AppState {
     /// launched before the iPhone's first unlock), dropping everything worked out from the empty placeholder.
     func libraryOpened() {
         guard container !== SharedLibrary.container, !SharedLibrary.isPlaceholder else { return }
+        adoptSharedLibrary()
+        attachLibrary()
+        warmShowProgress()
+        // The launch's refresh skipped the placeholder.
+        Task { await refreshLibrary() }
+        syncWithDropbox()
+    }
+
+    /// Takes `SharedLibrary`'s container after it changed, dropping everything worked out from the last one.
+    func adoptSharedLibrary() {
         container = SharedLibrary.container
         titleCache.removeAll()
         derivedCache.removeAll()
@@ -233,14 +247,18 @@ final class AppState {
         progressCache = nil
         progressChanges = []
         progressRebuildNeeded = false
-        // Pages redraw, and nothing cached from the placeholder is served, stale or not.
+        // Pages redraw, and nothing cached from the last library is served, stale or not.
         libraryVersion += 1
         lastDeletionVersion = libraryVersion
-        attachLibrary()
-        warmShowProgress()
-        // The launch's refresh skipped the placeholder.
-        Task { await refreshLibrary() }
-        syncWithDropbox()
+    }
+
+    /// Stops the work that writes to the library or to Dropbox, for `eraseEverything`: a delayed sync, and the
+    /// running refresh, which is returned to wait for.
+    func stopLibraryWork() -> Task<Void, Never>? {
+        dropboxDelay?.cancel()
+        syncsAfterRefresh = false
+        refreshRun?.cancel()
+        return refreshRun
     }
 
     /// The launch's repair of titles held twice. Syncs and refreshes wait for it: a sync applied over a copy would
@@ -692,6 +710,11 @@ final class AppState {
 
     /// Saves a connected Seerr client and who it's signed in as; `nil` forgets the server and sign-in.
     func setSeerr(_ client: SeerrClient?, userName: String? = nil) {
+        // A sign-in that finished after everything was erased.
+        if let client, erasure != nil {
+            Task { try? await client.signOut() }
+            return
+        }
         noteSeerrUnreachable(false)
         let defaults = UserDefaults.standard
         if let client {
@@ -798,6 +821,7 @@ final class AppState {
     /// Syncs when the app comes to the front (at most once a minute) and before it goes to the background
     /// if there are unsynced changes.
     func syncWithDropbox(for phase: ScenePhase) {
+        guard erasure == nil else { return }
         switch phase {
         case .active:
             // Both couldn't be read if the app was launched before the iPhone's first unlock.
@@ -855,7 +879,7 @@ final class AppState {
 
     /// Asks iOS for a background app refresh in a few hours, when it sees fit. A new request replaces the last.
     func scheduleBackgroundRefresh() {
-        guard !isInMemory else { return }
+        guard !isInMemory, erasure == nil else { return }
         let request = BGAppRefreshTaskRequest(identifier: Self.backgroundRefreshID)
         request.earliestBeginDate = .now.addingTimeInterval(3 * 3600)
         do { try BGTaskScheduler.shared.submit(request) } catch {
@@ -893,7 +917,7 @@ final class AppState {
     /// Picks up new episodes and release-date changes. `force` ignores the 12-hour freshness window.
     func refreshLibrary(force: Bool = false) async {
         // Not the placeholder: `lastRefresh` would put off refreshing the real library for an hour.
-        guard client != nil, !isRefreshing, !isPlaceholder else { return }
+        guard client != nil, !isRefreshing, !isPlaceholder, erasure == nil else { return }
         isRefreshing = true
         lastRefresh = .now
         let run = Task { await runRefresh(force: force) }
@@ -986,6 +1010,20 @@ enum SharedLibrary {
             return container
         }
     }
+
+    /// Lets go of the library on disk before its files are erased, for an empty one in memory. Not a placeholder:
+    /// it's never replaced, and Siri and Shortcuts actions find an empty library in it.
+    static func close() {
+        LibraryService.isClosed = true
+        LibraryService.saveFailed = nil
+        closed = container
+        container = makeContainer(inMemory: true)
+        placeholder = nil
+    }
+
+    /// The library `close` let go of, kept until the app quits: a context doesn't keep its container alive, and the
+    /// pages on their way out still read theirs, which crashed. Its files are erased all the same.
+    private static var closed: ModelContainer?
 
     /// Why the library on disk couldn't be opened at launch, for an alert once the app is up.
     private(set) static var openFailure: String?

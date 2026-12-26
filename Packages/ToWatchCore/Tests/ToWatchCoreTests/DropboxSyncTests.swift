@@ -12,6 +12,8 @@ private final class FakeDropboxState: Sendable {
         var file: (data: Data, rev: Int)?
         var requests: [String] = []
         var refreshIsRevoked = false
+        /// Whether the token endpoint answers a sign-in, with a refresh token.
+        var grantsRefreshToken = false
         /// Another device uploads this just before the next upload is answered, which then conflicts.
         var uploadFirst: Data?
         /// A download waits until this is false.
@@ -47,7 +49,8 @@ private final class FakeDropboxProtocol: URLProtocol, @unchecked Sendable {
             switch endpoint {
             case "/oauth2/token":
                 if state.refreshIsRevoked { return (400, Data(#"{"error":"invalid_grant"}"#.utf8), [:]) }
-                return (200, Data(#"{"access_token":"access","expires_in":14400}"#.utf8), [:])
+                let refreshToken = state.grantsRefreshToken ? #","refresh_token":"new""# : ""
+                return (200, Data(#"{"access_token":"access","expires_in":14400\#(refreshToken)}"#.utf8), [:])
             case "/2/files/get_metadata":
                 guard let file = state.file else { return (409, notFound, [:]) }
                 return (200, Data(#"{"rev":"\#(file.rev)"}"#.utf8), [:])
@@ -271,6 +274,32 @@ struct DropboxSyncTests {
         await sync.value
         #expect(fakeDropbox.count("/2/files/upload") == 1)
         #expect(!mac.sync.isConnected && mac.sync.lastError == nil)
+    }
+
+    @Test func disconnectingEndsTheSignInOnDropbox() async throws {
+        reset()
+        let mac = try Device()
+        // No access token yet: one is asked for with the refresh token, to revoke it.
+        #expect(await mac.sync.disconnect().value)
+        #expect(mac.token.value.withLock { $0 } == nil)
+        #expect(fakeDropbox.contents.withLock { $0.requests } == ["/oauth2/token", "/2/auth/token/revoke"])
+        // Nothing left to end.
+        #expect(await mac.sync.disconnect().value)
+        #expect(fakeDropbox.count("/2/auth/token/revoke") == 1)
+    }
+
+    @Test func aSignInThatFinishesAfterDisconnectingIsntSaved() async throws {
+        reset()
+        fakeDropbox.contents.withLock { $0.grantsRefreshToken = true }
+        let mac = try Device()
+        await mac.sync.connect { url, scheme in
+            await mac.sync.disconnect().value
+            let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value
+            return URL(string: "\(scheme)://2/token?code=code" + (state.map { "&state=\($0)" } ?? ""))!
+        }
+        #expect(mac.token.value.withLock { $0 } == nil)
+        #expect(!mac.sync.isConnected && mac.sync.lastError == nil)
+        #expect(fakeDropbox.count("/2/auth/token/revoke") == 2) // The old sign-in and the new one.
     }
 
     @Test func theLibraryIsCopiedBeforeASyncDeletesALargePartOfIt() async throws {

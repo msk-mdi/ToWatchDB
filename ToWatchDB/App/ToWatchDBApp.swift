@@ -31,6 +31,7 @@ struct ToWatchDBApp: App {
     var body: some Scene {
         WindowGroup(id: AppCommands.mainWindowID) {
             RootView()
+                .replacedOnceErased(appState)
                 .environment(appState)
                 .themed()
                 .task {
@@ -54,7 +55,7 @@ struct ToWatchDBApp: App {
                         Task {
                             try? await Task.sleep(for: .seconds(1))
                             let content = await appState.shortcutsContent()
-                            if shortcutsContent != content {
+                            if shortcutsContent != content, appState.erasure == nil {
                                 shortcutsContent = content
                                 ToWatchShortcuts.updateAppShortcutParameters()
                             }
@@ -63,7 +64,10 @@ struct ToWatchDBApp: App {
                     appState.syncWithDropbox(for: phase)
                     if phase == .active { Task { await appState.refreshLibraryIfDue() } }
                     #if os(iOS)
-                    if phase == .background { appState.scheduleBackgroundRefresh() }
+                    if phase == .background {
+                        appState.scheduleBackgroundRefresh()
+                        appState.eraseLeftovers()
+                    }
                     #endif
                 }
                 .onChange(of: appIcon, initial: true) { _, icon in icon.applyAsAppIcon() }
@@ -82,6 +86,7 @@ struct ToWatchDBApp: App {
         // A single title in its own window ("Open in New Window" on iPad and Mac).
         WindowGroup("Title", for: TitleReference.self) { $reference in
             TitleWindow(reference: reference)
+                .replacedOnceErased(appState)
                 .environment(appState)
                 .themed()
         }
@@ -93,6 +98,7 @@ struct ToWatchDBApp: App {
         #if os(macOS)
         Settings {
             SettingsView()
+                .replacedOnceErased(appState)
                 .environment(appState)
                 .themed()
                 .modelContainer(appState.container)

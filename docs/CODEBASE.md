@@ -635,6 +635,26 @@ the local date.
   clear it. The season sheet shows the status it was opened with, so a failed check can't
   empty it.
 
+### 5.10c Erase All Data
+
+Settings ▸ Erase All Data (`EraseSection`, `AppState.eraseEverything` in `App/Erasure.swift`) removes everything the app
+stored on the device: iOS keeps Keychain items when an app is deleted, so a reinstall found the Dropbox sign-in and
+synced the library back.
+
+- **Order:** disconnect Dropbox (a running sync stops at its next step), sign out of Seerr, delete the secrets, let go
+  of the library (`SharedLibrary.close`), wait at most 10 s for the sync, the refresh, and the servers, then delete
+  the caches, cookies, files, and settings, and put the original icon back. The library's files are deleted, never
+  its titles, so a sync has no deletion to upload.
+- **Nothing comes back:** the app isn't reset in place. `erasure` stays set until it quits, every scene shows
+  `ErasedView` (`replacedOnceErased`), and refreshes, syncs, and background refresh requests stop. `SecretStore` refuses
+  to save, and `LibraryService.isClosed` makes every save fail, which ends an import under way. Going to the
+  background erases again (`eraseLeftovers`). The next launch is a first launch.
+- **The closed container is kept until the app quits:** a context doesn't retain it, and pages on their way out
+  still read theirs. SQLite logs "vnode unlinked while in use" for its deleted files, which is expected.
+- **Scope:** only Keychain items of the app's own service, since some sideloading tools sign all their apps into one access
+  group. On Mac the folders are emptied only in the sandbox; outside it they'd be the user's own.
+- **Anything new the app stores** outside those folders and the settings has to be added to `eraseDevice`.
+
 ### 5.11 Siri & Shortcuts (App Intents)
 
 `Intents/Entities.swift`:
@@ -819,7 +839,7 @@ tokens, keys, or a URL error (it carries the URL, which holds the OMDb key).
 
 ### Unit tests
 
-There are 84 tests in `Packages/ToWatchCore/Tests/ToWatchCoreTests/`, written with Swift Testing. They cover:
+There are 97 tests in `Packages/ToWatchCore/Tests/ToWatchCoreTests/`, written with Swift Testing. They cover:
 - decoding the recorded fixtures
 - date parsing
 - watch status and next-episode logic
@@ -838,9 +858,11 @@ There are 84 tests in `Packages/ToWatchCore/Tests/ToWatchCoreTests/`, written wi
   from failed ones, and which episodes have notes
 - `DropboxSync` against a fake Dropbox (`DropboxSyncTests.swift`): an unchanged file costs one revision request,
   edits reach the other device, a conflict merges again, a revoked sign-in signs out, disconnecting mid-sync uploads
-  nothing, saves that keep landing end the sync quietly, and a first sync of several slices applies whole
+  nothing, a sign-in that finishes after disconnecting isn't saved, saves that keep landing end the sync quietly, and a first sync of several slices applies whole
 - `SealedSecretsFile` (`SealedSecretsFileTests.swift`, Macs with a Secure Enclave): secrets read back, saving one
   keeps the others, a damaged file is replaced, and one that can't be read is neither empty nor overwritten
+- what Erase All Data relies on (`EraseTests.swift`): emptying folders, reporting what stays, and no save once the
+  library is closed
 
 ```bash
 cd Packages/ToWatchCore && swift test

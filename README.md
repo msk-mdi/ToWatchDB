@@ -134,6 +134,11 @@ import on any device; importing merges it with what's there, so nothing is lost 
 **Export as CSV** for a spreadsheet, or **Import List of Titles** from a text file with one title per line,
 like "Arrival (2016)".
 
+**Erase it all** with **Settings ▸ Erase All Data**, before you delete the app. iPhone and iPad keep an app's saved
+sign-ins after it's deleted, so without this, installing ToWatchDB again brings your library back from Dropbox. It
+signs you out and removes everything the app stored on that device. Your library file in Dropbox and your other
+devices aren't touched; you can delete the file yourself in Dropbox ▸ Apps ▸ ToWatchDB.
+
 ## Questions
 
 **Where are the movie details from?** From TMDB. Streaming availability comes from JustWatch through TMDB, and

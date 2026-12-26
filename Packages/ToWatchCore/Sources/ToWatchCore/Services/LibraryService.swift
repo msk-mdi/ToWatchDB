@@ -589,6 +589,15 @@ public struct LibraryService {
         }
     }
 
+    /// Set for good when everything the app stored is erased: every later save fails and is rolled back, so an
+    /// import, refresh, or sync still under way ends instead of writing the library back.
+    public static var isClosed = false
+
+    /// The library was erased.
+    struct Closed: LocalizedError {
+        var errorDescription: String? { "The library was erased." }
+    }
+
     /// Told about every save that failed and was rolled back. The app shows it.
     public static var saveFailed: ((any Error) -> Void)?
 
@@ -614,6 +623,10 @@ public struct LibraryService {
 
     /// Saves, rolling back the unsaved changes if that fails, for callers that must not go on as if it worked.
     public func commit() throws {
+        if Self.isClosed {
+            context.rollback()
+            throw Closed()
+        }
         do { try context.save() } catch {
             context.rollback()
             throw error

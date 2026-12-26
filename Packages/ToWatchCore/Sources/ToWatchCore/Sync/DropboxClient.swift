@@ -116,11 +116,14 @@ public struct DropboxClient: Sendable {
     }
 
     /// Ends the session on Dropbox's side too. Best effort: disconnecting works offline.
-    public func revoke(accessToken: String) async {
+    /// Returns whether Dropbox answered that it did.
+    @discardableResult
+    public func revoke(accessToken: String) async -> Bool {
         var request = URLRequest(url: URL(string: "https://api.dropboxapi.com/2/auth/token/revoke")!)
         request.httpMethod = "POST"
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        _ = try? await session.data(for: request)
+        let response = try? await session.data(for: request).1
+        return (response as? HTTPURLResponse)?.statusCode == 200
     }
 
     /// The signed-in account's email, shown in Settings.

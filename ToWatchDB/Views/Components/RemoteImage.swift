@@ -32,6 +32,8 @@ final class ImageCache: @unchecked Sendable {
         cache.setObject(entry, forKey: url as NSURL, cost: entry.image.bytesPerRow * entry.image.height)
     }
 
+    func removeAll() { cache.removeAllObjects() }
+
     /// An answer other than success, which isn't an image. `isFinal` when asking again won't change it: the image
     /// is gone (TMDB answers 404 for a removed poster) rather than the server busy or rate limiting.
     struct BadStatus: Error {

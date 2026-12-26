@@ -29,6 +29,15 @@
       },
       "versions": [
         {
+          "version": "2.2.0",
+          "buildVersion": "26",
+          "date": "2026-12-26T20:41:52Z",
+          "localizedDescription": "- New: Settings ▸ Erase All Data removes your library, settings, and sign-ins from this device. Your library file in Dropbox and your Seerr server's data stay.\n- Settings lists library copies, made before a sync deletes a large part of your library, and libraries that couldn't be opened, so you can merge them back.\n- A long list import saves as it goes, can be stopped, and gives up when TMDB stops answering.\n- A large refresh saves as it goes, so it no longer starts over if it's cut short.\n- Up Next no longer misses an episode airing today after the app stayed open past midnight.\n- The Refresh buttons no longer ask OMDb about your whole library again, which used up a free key's daily limit.\n- Stats no longer reads your library many times at once while a backup is being imported.\n- A title TMDB is rate limiting is tried again the next time you open the app.\n- Seerr requests are no longer redirected to another server.\n- Poster menus and Settings no longer redraw after every change.\n- Leaving the app during a refresh waits for it before syncing.",
+          "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.2.0/ToWatchDB.ipa",
+          "size": 15140548,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "2.1.3",
           "buildVersion": "25",
           "date": "2026-11-04T19:19:19Z",
@@ -227,11 +236,11 @@
           "minOSVersion": "18.0"
         }
       ],
-      "version": "2.1.3",
-      "versionDate": "2026-11-04T19:19:19Z",
-      "versionDescription": "- Asking Siri for your next episodes or your watch stats no longer freezes the app while it goes through your library.\n- Smart lists, the Shortcuts show picker, and title pages do much less work after each change.\n- Show pages no longer redraw on every change elsewhere in your library.\n- Dropbox sync no longer goes through your whole library after a background refresh when there's nothing to upload, and each sync does less work.\n- Stats loads faster: it reads your library once for the period and the list of years.\n- Refreshing a show reads TMDB's answer once, and the refresh skips shows that have ended.\n- Seerr isn't asked about a title again each time you switch back to its page.\n- Fixed: a poster could turn blank and stay blank when iOS ran low on memory.",
-      "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.1.3/ToWatchDB.ipa",
-      "size": 15032608
+      "version": "2.2.0",
+      "versionDate": "2026-12-26T20:41:52Z",
+      "versionDescription": "- New: Settings ▸ Erase All Data removes your library, settings, and sign-ins from this device. Your library file in Dropbox and your Seerr server's data stay.\n- Settings lists library copies, made before a sync deletes a large part of your library, and libraries that couldn't be opened, so you can merge them back.\n- A long list import saves as it goes, can be stopped, and gives up when TMDB stops answering.\n- A large refresh saves as it goes, so it no longer starts over if it's cut short.\n- Up Next no longer misses an episode airing today after the app stayed open past midnight.\n- The Refresh buttons no longer ask OMDb about your whole library again, which used up a free key's daily limit.\n- Stats no longer reads your library many times at once while a backup is being imported.\n- A title TMDB is rate limiting is tried again the next time you open the app.\n- Seerr requests are no longer redirected to another server.\n- Poster menus and Settings no longer redraw after every change.\n- Leaving the app during a refresh waits for it before syncing.",
+      "downloadURL": "https://github.com/msk-mdi/ToWatchDB/releases/download/iOS-2.2.0/ToWatchDB.ipa",
+      "size": 15140548
     }
   ],
   "news": []
